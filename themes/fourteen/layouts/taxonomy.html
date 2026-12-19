@@ -1,4 +1,18 @@
 {{ define "main" }}
   {{ $site := $.Site }}
   {{ $page := . }}
+  
+  <div class="grid">
+    <header class="grid__header">
+      <h1>{{ $page.Title }}</h1>
+    </header><!-- .grid__header -->
+    
+    {{ with $page.Pages.ByTitle }}
+    <menu class="terms">
+      {{ range . }}
+      <li class="terms__item"><a class="terms__link" href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li><!-- .terms__item -->
+      {{ end }}
+    </menu><!-- .terms -->
+    {{ end }}
+  </div><!-- .grid -->
 {{ end }}

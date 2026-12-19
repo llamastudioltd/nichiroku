@@ -31,4 +31,4 @@ Allow: /
 # Machine-readable policy
 Content-Signal: search=yes, ai-input=yes, ai-train=no
 
-Sitemap: sitemap.xml
+Sitemap: https://ben.seku.co/sitemap.xml

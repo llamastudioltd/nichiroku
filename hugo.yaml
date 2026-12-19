@@ -2,6 +2,9 @@ baseURL: https://ben.seku.co/
 locale: en-GB
 title: Ben Sekulowicz-Barclay
 
+params:
+  description: Ben Sekulowicz-Barclay is a designer and builder of digital things, based in Valencia.
+
 markup:
   goldmark:
     renderer:
@@ -44,6 +47,6 @@ menus:
     parent: Elsewhere
     url: "https://letterboxd.com/beseku/"
     weight: 40
-permalinks:
-  page: /:slug/
+taxonomies:
+  tag: tags
 theme: fourteen

@@ -8,21 +8,23 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     
     <title>
-      {{ if $page.IsHome }}
+      {{- if $page.IsHome -}}
         {{ $site.Title }}
-      {{ else }}
+      {{- else -}}
         {{ $page.Title }} – {{ $site.Title }}
-      {{ end }}
+      {{- end -}}
     </title>
-    
+
+    {{ $description := or $page.Description (cond $page.IsPage ($page.Summary | plainify | strings.TrimSpace | truncate 160) "") $site.Params.description }}
+
     <meta content="/humans.txt" name="author">
-    <meta content="{{ $page.Description | default "¿?" }}" name="description">
-    
+    <meta content="{{ $description }}" name="description">
+
     <meta property="og:title" content="{{ $page.Title | default $site.Title }}">
-    <meta property="og:description" content="{{ $page.Description | default "¿?" }}">
+    <meta property="og:description" content="{{ $description }}">
     <meta property="og:locale" content="{{ $site.Language.Locale }}">
-    <meta property="og:image" content="">
-    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ $page.Permalink }}">
+    <meta property="og:type" content="{{ cond $page.IsPage "article" "website" }}">
     
     <link rel="canonical" href="{{ $page.Permalink }}">
     
@@ -43,7 +45,7 @@
     
     <link href="/site.webmanifest" rel="manifest">
     
-    <link rel="alternate" type="application/rss+xml" title="Site Name" href="/index.xml">
+    <link rel="alternate" type="application/rss+xml" title="{{ $site.Title }}" href="/index.xml">
     
     {{ if hugo.IsProduction }}
     <script data-website-id="b5f9d819-7132-4e01-9115-83061d126640" defer src="https://cloud.umami.is/script.js"></script>
@@ -66,11 +68,12 @@
           <p>Ben Sekulowicz is a designer and builder of digital things. Based in Valencia. Former inhabitant of Sidcup, Tokyo and London. Good with swords.</p>
         </div>
         
+        <nav aria-label="Footer">
         <menu class="menu">
           {{ range $site.Menus.footer }}
           {{ if .HasChildren }}
           <li class="menu__item">
-            <h1 class="menu__title">{{ .Name }}</h1>
+            <h2 class="menu__title">{{ .Name }}</h2>
             
             <menu class="menu__list">
               {{ range .Children }}
@@ -81,6 +84,7 @@
           {{ end }}
           {{ end }}
         </menu><!-- .menu -->
+        </nav>
         
         <div class="copy">
           <p>Copyright &copy; 2006&thinsp;&ndash;&thinsp;{{ time.Now | time.Format "2006" }}. Made with <a href="https://nova.app">Nova</a>, <a href="https://gohugo.io/">Hugo</a> and <a href="https://favcoffee.es">Coffee</a>.</p>

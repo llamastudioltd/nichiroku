@@ -5,6 +5,8 @@
   {{ $webp := .Process "webp q85" }}
   <picture>
     <source srcset="{{ $webp.RelPermalink }}" type="image/webp">
-    <img src="{{ .RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}"{{ with $alt }} alt="{{ . }}"{{ end }} loading="lazy">
+    <img src="{{ .RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}" alt="{{ $alt }}" loading="lazy">
   </picture>
+{{ else }}
+  {{ warnf "picture: %q not found in %s" $src .Page.File.Path }}
 {{ end }}

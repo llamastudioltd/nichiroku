@@ -364,6 +364,28 @@ a.grid__link {
   }
 
 
+  ul,
+  ol {
+    margin-block-end: var(--gap-sm);
+    padding-inline-start: 1.25em;
+
+    &:last-child {
+      margin-block-end: 0;
+    }
+  }
+
+  ul {
+    list-style: disc;
+  }
+
+  ol {
+    list-style: decimal;
+  }
+
+  li {
+    list-style: inherit;
+  }
+
   figure {
     display: grid;
     gap: var(--gap-sm) var(--gap-md);
@@ -516,8 +538,9 @@ a.grid__link {
 .terms {
   align-items: center;
   display: flex;
+  flex-wrap: wrap;
   gap: var(--gap-xs);
-  justify-content: space-between;
+  justify-content: flex-start;
 }
 
 .terms__item {
