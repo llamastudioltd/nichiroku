@@ -88,7 +88,7 @@
 }
 
 html {
-  font-size: clamp(18px, 0.5rem + 0.7813vw, 20px);
+  font-size: 112.5%;
   font-smoothing: antialiased;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -152,7 +152,7 @@ li {
   gap: var(--gap-md);
   grid-template-columns: 1fr;
   grid-template-rows: auto 1fr auto;
-  min-height: calc(100vh - (var(--gap-md) * 2));
+  min-height: calc(100svh - (var(--gap-md) * 2));
   padding: var(--gap-md) var(--gap-sm);
 }
 
@@ -328,7 +328,6 @@ a.grid__link {
   gap: 0 var(--gap-md);
   grid-template-columns: repeat(12, 1fr);
 
-
   >* {
     grid-column: 1/-1;
   }
@@ -361,6 +360,13 @@ a.grid__link {
     font: normal var(--font-medium) var(--text-lg) / var(--text-lg--line-height) var(--font-sans);
     margin-block-start: var(--gap-sm);
     text-wrap: balance;
+  }
+  
+  p, ul, ol {
+    hyphens: auto;
+    hyphenate-limit-chars: 7 3 3;  /* words of 7+ letters; at least 3 before and 3 after the break */
+    text-align: justify;
+    text-wrap: pretty;
   }
 
 
