@@ -256,7 +256,7 @@ a.grid__link {
   color: var(--color-foreground-neutral-reverse);
 }
 
-.grid__subtitle {
+.grid__metadata {
   color: var(--color-foreground-neutral-reverse-weak);
 }
 

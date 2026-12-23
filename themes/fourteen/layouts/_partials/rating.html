@@ -1,0 +1,5 @@
+{{ with . }}
+{{ $rating := float . }}
+{{ $stars := int (math.Floor $rating) }}
+<span role="img" aria-label="Rated {{ $rating }} out of 5">{{ strings.Repeat $stars "★" }}{{ if gt $rating $stars }}½{{ end }}</span>
+{{ end }}

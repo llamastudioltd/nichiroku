@@ -1,0 +1,157 @@
+#!/usr/bin/env python3
+"""Save new films from Letterboxd as Markdown files in content/films.
+
+Run it before a deploy, then commit what it adds:
+
+    bin/sync-films
+
+It reads the RSS feed, which only holds recent diary entries, and writes one
+file per rated film viewing, not TV. Files that already exist are never changed.
+
+Directors and runtimes come from Wikidata. If it doesn't have them, the film is
+saved without them and you can add them by hand.
+"""
+
+import json
+import re
+import sys
+import unicodedata
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+FEED = "https://letterboxd.com/beseku/rss/"
+WIKIDATA = "https://query.wikidata.org/sparql"
+FILMS = Path(__file__).resolve().parent.parent / "content" / "films"
+NS = {"letterboxd": "https://letterboxd.com", "tmdb": "https://themoviedb.org"}
+
+
+def slugify(text):
+    text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
+    text = re.sub(r"[^\w\s-]", "", text.lower())
+    return re.sub(r"[\s-]+", "-", text).strip("-")
+
+
+def path_for(film):
+    return FILMS / f"{film['date']}-{slugify(film['title'])}-{film['year']}.md"
+
+
+def render(film):
+    details = []
+    if film.get("directors"):
+        details.append(f"directors: {json.dumps(film['directors'], ensure_ascii=False)}")
+    if film.get("runtime"):
+        details.append(f"runtime: {film['runtime']}")
+    lines = [
+        "---",
+        "",
+        f"title: {json.dumps(film['title'], ensure_ascii=False)}",
+        "",
+        f"date: {film['date']}",
+        "draft: false",
+        "",
+        f"year: {film['year']}",
+        *details,
+        f"rating: {float(film['rating']):g}",
+        f"rewatch: {'true' if film['rewatch'] else 'false'}",
+        f"letterboxd: {film['letterboxd']}",
+        f"tmdb: {film['tmdb']}",
+        "",
+        "---",
+        "",
+    ]
+    if film.get("review"):
+        lines += [film["review"], ""]
+    return "\n".join(lines)
+
+
+def review_text(html):
+    html = re.sub(r"<p>\s*<img[^>]*>\s*</p>", "", html)
+    html = re.sub(r"<br\s*/?>", "  \n", html)
+    html = re.sub(r"</p>\s*", "\n\n", html).replace("<p>", "")
+    return html.strip()
+
+
+def films_in(xml):
+    for item in ET.fromstring(xml).iter("item"):
+        def get(tag):
+            return (item.findtext(tag, "", NS) or "").strip()
+
+        film = {
+            "title": get("letterboxd:filmTitle"),
+            "year": get("letterboxd:filmYear"),
+            "date": get("letterboxd:watchedDate"),
+            "rating": get("letterboxd:memberRating"),
+            "rewatch": get("letterboxd:rewatch") == "Yes",
+            "letterboxd": get("link"),
+            "tmdb": get("tmdb:movieId"),
+            "review": "",
+        }
+        # Skips lists, undated reviews, unrated viewings and TV, which has no
+        # TMDB movie ID.
+        if not all(film[key] for key in ("title", "date", "rating", "tmdb")):
+            continue
+        if get("guid").startswith("letterboxd-review-"):
+            film["review"] = review_text(get("description"))
+        yield film
+
+
+def look_up(tmdb):
+    """Directors and runtime in minutes from Wikidata, by TMDB movie ID."""
+    query = """
+        SELECT ?name ?seconds WHERE {
+          ?film wdt:P4947 "%s" .
+          OPTIONAL {
+            ?film wdt:P57 ?director .
+            OPTIONAL { ?director rdfs:label ?en FILTER(lang(?en) = "en") }
+            OPTIONAL { ?director rdfs:label ?mul FILTER(lang(?mul) = "mul") }
+            BIND(COALESCE(?en, ?mul) AS ?name)
+          }
+          OPTIONAL {
+            ?film p:P2047 ?duration .
+            ?duration a wikibase:BestRank ;
+              psn:P2047/wikibase:quantityAmount ?seconds .
+          }
+        }""" % int(tmdb)
+    request = urllib.request.Request(
+        WIKIDATA,
+        data=urllib.parse.urlencode({"query": query}).encode(),
+        headers={
+            "User-Agent": "sync-films",
+            "Accept": "application/sparql-results+json",
+        },
+    )
+    with urllib.request.urlopen(request, timeout=30) as response:
+        rows = json.load(response)["results"]["bindings"]
+    names = sorted({row["name"]["value"] for row in rows if "name" in row})
+    times = [float(row["seconds"]["value"]) for row in rows if "seconds" in row]
+    return names, round(min(times) / 60) if times else None
+
+
+def main():
+    request = urllib.request.Request(FEED, headers={"User-Agent": "sync-films"})
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            films = list(films_in(response.read()))
+    except (OSError, ET.ParseError) as error:
+        sys.exit(f"Could not read {FEED}: {error}")
+
+    added = 0
+    for film in films:
+        path = path_for(film)
+        if path.exists():
+            continue
+        try:
+            film["directors"], film["runtime"] = look_up(film["tmdb"])
+        except (OSError, ValueError) as error:
+            print(f"Could not reach Wikidata: {error}")
+        path.write_text(render(film), encoding="utf-8")
+        missing = [key for key in ("directors", "runtime") if not film.get(key)]
+        print(f"Added {path.name}" + (f" (no {' or '.join(missing)})" if missing else ""))
+        added += 1
+    print(f"{added} new, {len(films) - added} already saved")
+
+
+if __name__ == "__main__":
+    main()
