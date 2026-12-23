@@ -8,9 +8,13 @@
     </header><!-- .grid__header -->
     
     <ol class="grid__main">
-      {{ range $page.Pages.ByDate.Reverse }}
+      {{ range $page.Paginator.Pages }}
       {{ partial "grid__item.html" . }}
       {{ end }}
     </ol><!-- .grid__main -->
+    
+    <footer class="grid__footer">
+      {{ partial "pagination.html" $page }}
+    </footer><!-- .grid__footer -->
   </div><!-- .grid -->
 {{ end }}

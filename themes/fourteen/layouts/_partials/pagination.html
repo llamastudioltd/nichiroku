@@ -1,0 +1,22 @@
+{{ $page := . }}
+{{ $paginator := $page.Paginator }}
+
+<nav aria-label="{{ $page.Title }}">
+<menu class="pages">
+  {{ if $paginator.HasPrev }}
+  <li class="pages__item">
+    <a class="pages__link" href="{{ $paginator.Prev.URL }}">&larr; Newer</a>
+  </li>
+  {{ else }}
+  <li class="pages__item">&larr; Newer</li>
+  {{ end }}
+  
+  {{ if $paginator.HasNext }}
+  <li class="pages__item">
+    <a class="pages__link" href="{{ $paginator.Next.URL }}">Older &rarr;</a>
+  </li>
+  {{ else }}
+  <li class="pages__item">Older &rarr;</li>
+  {{ end }}
+</menu><!-- .pages -->
+</nav>

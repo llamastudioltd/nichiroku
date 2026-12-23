@@ -1,0 +1,48 @@
+{{ define "main" }}
+  {{ $page := . }}
+  
+  <div class="list">
+    <header class="list__header">
+      <h1 id="films-title">Logged in &ldquo;{{ $page.Title }}&rdquo;</h1>
+    </header><!-- .list__header -->
+    
+    <div class="list__main">
+      <table class="table" aria-labelledby="films-title">
+        <thead>
+          <tr>
+            <th scope="col"><span class="visually-hidden">Watched</span></th>
+            <th scope="col"><span class="visually-hidden">Film</span></th>
+            <th class="table__cell--wide" scope="col"><span class="visually-hidden">Director</span></th>
+            <th scope="col"><span class="visually-hidden">Rating</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {{ range $page.Paginator.Pages }}
+          <tr class="table__row">
+            <td class="table__cell table__cell--fixed">
+              <time datetime="{{ .Date.Format "2006-01-02" }}">{{ time.Format "02 Jan 2006" .Date }}</time>
+            </td>
+            <th class="table__cell" scope="row">
+              {{ if .Content }}
+              <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+              {{ else }}
+              {{ .Title }}
+              {{ end }}
+            </th>
+            <td class="table__cell table__cell--wide">
+              {{ with .Params.directors }}{{ delimit . ", " " and " }}{{ end }}
+            </td>
+            <td class="table__cell table__cell--fixed">
+              {{ partial "rating.html" .Params.rating }}
+            </td>
+          </tr><!-- .table__row -->
+          {{ end }}
+        </tbody>
+      </table><!-- .table -->
+    </div><!-- .list__main -->
+    
+    <footer class="list__footer">
+      {{ partial "pagination.html" $page }}
+    </footer><!-- .list__footer -->
+  </div><!-- .list -->
+{{ end }}

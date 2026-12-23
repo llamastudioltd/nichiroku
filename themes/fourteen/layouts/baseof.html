@@ -17,16 +17,21 @@
 
     {{ $description := or $page.Description (cond $page.IsPage ($page.Summary | plainify | strings.TrimSpace | truncate 160) "") $site.Params.description }}
 
+    {{ $permalink := $page.Permalink }}
+    {{ if in (slice "section" "term") $page.Kind }}
+      {{ $permalink = $page.Paginator.URL | absURL }}
+    {{ end }}
+
     <meta content="/humans.txt" name="author">
     <meta content="{{ $description }}" name="description">
 
     <meta property="og:title" content="{{ $page.Title | default $site.Title }}">
     <meta property="og:description" content="{{ $description }}">
     <meta property="og:locale" content="{{ $site.Language.Locale }}">
-    <meta property="og:url" content="{{ $page.Permalink }}">
+    <meta property="og:url" content="{{ $permalink }}">
     <meta property="og:type" content="{{ cond $page.IsPage "article" "website" }}">
     
-    <link rel="canonical" href="{{ $page.Permalink }}">
+    <link rel="canonical" href="{{ $permalink }}">
     
     {{ with resources.Get "css/screen.css" | css.Build (dict "minify" true)}}
       {{ if hugo.IsDevelopment }}
